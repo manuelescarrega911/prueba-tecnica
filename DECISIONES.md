@@ -74,3 +74,13 @@ Decisiones Técnicas
 
 &#x20;  - Al pasar a Cerrada, se exige que la solicitud tenga al menos una visita registrada (409 si no tiene visitas) y se asigna ClosedAt con DateTime.UtcNow.
 
+
+
+9\. Cuarto endpoint de consulta (GET /api/properties/{id}/units) y reglas de vigencia
+
+&#x20;  - Se agregaron los DTOs PropertyUnitDto y CurrentTenantDto en DTOs.cs, se implementó PropertyService con GetUnitsByPropertyAsync, se registró en Program.cs y se expuso en PropertiesController.
+
+&#x20;  - Se valida que id sea mayor que cero (400 si no lo es) y que la propiedad exista (404 si no existe); luego se devuelven las unidades de la propiedad ordenadas por piso y número.
+
+&#x20;  - Una unidad se considera ocupada cuando cuenta con un contrato (Lease) vigente en la fecha actual (StartDate menor o igual a hoy y EndDate nulo o mayor o igual a hoy), proyectando los datos del inquilino en currentTenant; si no hay contrato vigente, currentTenant se devuelve como null (200 OK).
+

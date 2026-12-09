@@ -38,6 +38,10 @@ API REST desarrollada en C# y .NET 10 para la gestión de propiedades, unidades,
 
 &#x20;  - Respuestas esperadas: Devuelve 200 OK con la solicitud actualizada (y closedAt asignado al cerrar), 400 si el id o status es inválido o falta technicianId al asignar, 404 si no existe la solicitud o el técnico, o 409 en ProblemDetails por transición inválida, técnico inactivo o cierre sin visitas.
 
+&#x20;  - GET /api/properties/{id}/units: Envía una petición GET a http://localhost:5257/api/properties/{id}/units usando el Id de la propiedad en la ruta.
+
+&#x20;  - Respuestas esperadas: Devuelve 200 OK con el listado de unidades de la propiedad y su currentTenant vigente (o null si está desocupada), 400 si el id es inválido o 404 si la propiedad no existe.
+
 
 
 4\. Supuestos realizados
@@ -47,6 +51,8 @@ API REST desarrollada en C# y .NET 10 para la gestión de propiedades, unidades,
 &#x20;  - Categorías de solicitudes: El campo Category admite texto al crear para no bloquear reportes, y los registros existentes se normalizaron a Plomería, Electricidad y General.
 
 &#x20;  - Transiciones y cierre de solicitudes: Solo se permiten las transiciones definidas en el flujo de estados; asignar requiere un técnico activo (IsActive = true) y cerrar requiere al menos una visita previa registrando la fecha de cierre en UTC (ClosedAt).
+
+&#x20;  - Ocupación de unidades: Una unidad tiene inquilino vigente (currentTenant) si posee un contrato con StartDate en o antes de la fecha actual y sin EndDate o con EndDate en o después de la fecha actual; en caso contrario, currentTenant es null.
 
 &#x20;  - Manejo de errores: Los errores controlados responden en formato ProblemDetails en español con su código HTTP correspondiente.
 

@@ -45,3 +45,25 @@ public record UpdateMaintenanceRequestStatusDto(
     RequestStatus Status,
     int? TechnicianId
 );
+
+
+public record CurrentTenantDto(
+    int Id,
+    string FullName,
+    string Email,
+    string Phone,
+    DateOnly StartDate,
+    DateOnly? EndDate
+);
+
+public record PropertyUnitDto(
+    int Id,
+    int PropertyId,
+    string Number,
+    int Floor,
+    UnitType Type,
+    CurrentTenantDto? CurrentTenant
+);
+
+
+
