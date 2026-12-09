@@ -30,6 +30,10 @@ API REST desarrollada en C# y .NET 10 para la gestión de propiedades, unidades,
 
 &#x20;  - Respuestas esperadas: Devuelve 201 Created con la solicitud creada, o 400, 404 o 409 en formato ProblemDetails en español ante datos inválidos, recursos inexistentes o falta de contrato vigente.
 
+\- POST /api/maintenance-requests/{id}/visits: Envía una petición a http://localhost:5257/api/maintenance-requests/{id}/visits (usando el Id de la solicitud de mantenimiento en la ruta) con body JSON (technicianId, visitDate, notes, cost).
+
+&#x20;  - Respuestas esperadas: Devuelve 201 Created con la visita registrada, 400 ProblemDetails si cost es negativo o datos inválidos, o 404 ProblemDetails si la solicitud o el técnico no existen.
+
 
 
 4\. Supuestos realizados

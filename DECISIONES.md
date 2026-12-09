@@ -56,3 +56,9 @@ Decisiones Técnicas
 
 &#x20;  - Se implementó MaintenanceRequestService y MaintenanceRequestsController validando existencia de Unit y Tenant (404 si no existen) y exigiendo un contrato (Lease) vigente en esa unidad para el inquilino (409 si no cumple), inicializando la solicitud en estado abierto sin técnico asignado (201 Created).
 
+
+
+7\. 7. Segundo endpoint (POST /api/maintenance-requests/{id}/visits) y reglas de negocio
+
+&#x20;  - Se implementó VisitService y se integró en MaintenanceRequestsController validando la existencia de la solicitud y del técnico (404 si no existen) y exigiendo que Visit.Cost sea no negativo (400 si es menor a 0), asignando DateTime.UtcNow por defecto si VisitDate no se envía y devolviendo el recurso creado (201 Created).
+

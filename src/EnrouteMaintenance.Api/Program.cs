@@ -14,6 +14,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddScoped<MaintenanceRequestService>();
+builder.Services.AddScoped<VisitService>();
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 

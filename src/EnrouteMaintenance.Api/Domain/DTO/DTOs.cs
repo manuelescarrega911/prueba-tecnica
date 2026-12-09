@@ -22,3 +22,20 @@ public record MaintenanceRequestResponseDto(
     DateTime CreatedAt,
     DateTime? ClosedAt
 );
+
+
+public record CreateVisitDto(
+    int TechnicianId,
+    DateTime? VisitDate,
+    string Notes,
+    decimal Cost
+);
+
+public record VisitResponseDto(
+    int Id,
+    int MaintenanceRequestId,
+    int TechnicianId,
+    DateTime VisitDate,
+    string Notes,
+    decimal Cost
+);
