@@ -1,0 +1,24 @@
+using EnrouteMaintenance.Api.Domain.Enums;
+
+namespace EnrouteMaintenance.Api.Application.DTOs;
+
+public record CreateMaintenanceRequestDto(
+    int UnitId,
+    int TenantId,
+    string Category,
+    RequestPriority Priority,
+    string Description
+);
+
+public record MaintenanceRequestResponseDto(
+    int Id,
+    int UnitId,
+    int TenantId,
+    int? TechnicianId,
+    string Category,
+    RequestPriority Priority,
+    RequestStatus Status,
+    string Description,
+    DateTime CreatedAt,
+    DateTime? ClosedAt
+);
