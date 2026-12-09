@@ -39,3 +39,9 @@ public record VisitResponseDto(
     string Notes,
     decimal Cost
 );
+
+
+public record UpdateMaintenanceRequestStatusDto(
+    RequestStatus Status,
+    int? TechnicianId
+);

@@ -58,7 +58,19 @@ Decisiones Técnicas
 
 
 
-7\. 7. Segundo endpoint (POST /api/maintenance-requests/{id}/visits) y reglas de negocio
+7\. Segundo endpoint (POST /api/maintenance-requests/{id}/visits) y reglas de negocio
 
 &#x20;  - Se implementó VisitService y se integró en MaintenanceRequestsController validando la existencia de la solicitud y del técnico (404 si no existen) y exigiendo que Visit.Cost sea no negativo (400 si es menor a 0), asignando DateTime.UtcNow por defecto si VisitDate no se envía y devolviendo el recurso creado (201 Created).
+
+
+
+8\. Tercer endpoint (PATCH /api/maintenance-requests/{id}/status) y reglas de negocio
+
+&#x20;  - Se agregó UpdateMaintenanceRequestStatusDto en DTOs.cs y se extendió MaintenanceRequestService y MaintenanceRequestsController para actualizar el estado de una solicitud (Abierta = 1, Asignada = 2, EnProgreso = 3, Cerrada = 4, Cancelada = 5).
+
+&#x20;  - Se validaron las transiciones permitidas (Abierta a Asignada o Cancelada; Asignada a EnProgreso o Cancelada; EnProgreso a Cerrada), devolviendo 409 Conflict en ProblemDetails ante transiciones no permitidas o estados terminales.
+
+&#x20;  - Al pasar a Asignada, se exige un TechnicianId válido, existente (404 si no existe) y activo con IsActive en true (409 si el técnico está inactivo).
+
+&#x20;  - Al pasar a Cerrada, se exige que la solicitud tenga al menos una visita registrada (409 si no tiene visitas) y se asigna ClosedAt con DateTime.UtcNow.
 

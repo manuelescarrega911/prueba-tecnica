@@ -36,4 +36,20 @@ public class MaintenanceRequestsController(
         var created = await visitService.CreateAsync(id, request, cancellationToken);
         return StatusCode(StatusCodes.Status201Created, created);
     }
+
+    [HttpPatch("{id:int}/status")]
+    [ProducesResponseType(typeof(MaintenanceRequestResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<MaintenanceRequestResponseDto>> UpdateStatus(
+        [FromRoute] int id,
+        [FromBody] UpdateMaintenanceRequestStatusDto request,
+        CancellationToken cancellationToken = default)
+    {
+        var updated = await service.UpdateStatusAsync(id, request, cancellationToken);
+        return Ok(updated);
+    }
+
+
 }

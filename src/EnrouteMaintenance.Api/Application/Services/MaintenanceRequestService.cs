@@ -92,4 +92,84 @@ public class MaintenanceRequestService(
             entity.CreatedAt,
             entity.ClosedAt);
     }
+
+    public async Task<MaintenanceRequestResponseDto> UpdateStatusAsync(
+        int id,
+        UpdateMaintenanceRequestStatusDto request,
+        CancellationToken cancellationToken = default)
+    {
+        if (id <= 0)
+            throw new BadRequestException("El Id de la solicitud debe ser mayor que cero.");
+
+        if (!Enum.IsDefined(request.Status))
+            throw new BadRequestException("El valor de estado no es válido.");
+
+        var entity = await dbContext.MaintenanceRequests
+            .Include(r => r.Visits)
+            .FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+
+        if (entity is null)
+            throw new NotFoundException($"No se encontró la solicitud de mantenimiento con Id {id}.");
+
+        if (!IsValidTransition(entity.Status, request.Status))
+            throw new ConflictException($"No es válida la transición de estado de '{entity.Status}' a '{request.Status}'.");
+
+        if (request.Status == RequestStatus.Asignada)
+        {
+            if (!request.TechnicianId.HasValue || request.TechnicianId.Value <= 0)
+                throw new BadRequestException("Debe enviar un TechnicianId válido para asignar la solicitud.");
+
+            var technician = await dbContext.Technicians
+                .FirstOrDefaultAsync(t => t.Id == request.TechnicianId.Value, cancellationToken);
+
+            if (technician is null)
+                throw new NotFoundException($"No se encontró el técnico con Id {request.TechnicianId.Value}.");
+
+            if (!technician.IsActive)
+                throw new ConflictException($"El técnico con Id {technician.Id} no está activo.");
+
+            entity.TechnicianId = technician.Id;
+        }
+
+        if (request.Status == RequestStatus.Cerrada)
+        {
+            var hasVisits = await dbContext.Visits
+                .AnyAsync(v => v.MaintenanceRequestId == id, cancellationToken);
+
+            if (!hasVisits && entity.Visits.Count == 0)
+                throw new ConflictException("No se puede cerrar una solicitud sin al menos una visita registrada.");
+
+            entity.ClosedAt = DateTime.UtcNow;
+        }
+
+        entity.Status = request.Status;
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        logger.LogInformation(
+            "Solicitud de mantenimiento {RequestId} actualizada a estado {Status}",
+            entity.Id,
+            entity.Status);
+
+        return new MaintenanceRequestResponseDto(
+            entity.Id,
+            entity.UnitId,
+            entity.TenantId,
+            entity.TechnicianId,
+            entity.Category,
+            entity.Priority,
+            entity.Status,
+            entity.Description,
+            entity.CreatedAt,
+            entity.ClosedAt);
+    }
+
+    private static bool IsValidTransition(RequestStatus current, RequestStatus next) => (current, next) switch
+    {
+        (RequestStatus.Abierta, RequestStatus.Asignada) => true,
+        (RequestStatus.Abierta, RequestStatus.Cancelada) => true,
+        (RequestStatus.Asignada, RequestStatus.EnProgreso) => true,
+        (RequestStatus.Asignada, RequestStatus.Cancelada) => true,
+        (RequestStatus.EnProgreso, RequestStatus.Cerrada) => true,
+        _ => false
+    };
 }

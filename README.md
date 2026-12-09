@@ -30,9 +30,13 @@ API REST desarrollada en C# y .NET 10 para la gestión de propiedades, unidades,
 
 &#x20;  - Respuestas esperadas: Devuelve 201 Created con la solicitud creada, o 400, 404 o 409 en formato ProblemDetails en español ante datos inválidos, recursos inexistentes o falta de contrato vigente.
 
-\- POST /api/maintenance-requests/{id}/visits: Envía una petición a http://localhost:5257/api/maintenance-requests/{id}/visits (usando el Id de la solicitud de mantenimiento en la ruta) con body JSON (technicianId, visitDate, notes, cost).
+&#x20;  - POST /api/maintenance-requests/{id}/visits: Envía una petición a http://localhost:5257/api/maintenance-requests/{id}/visits (usando el Id de la solicitud de mantenimiento en la ruta) con body JSON (technicianId, visitDate, notes, cost).
 
 &#x20;  - Respuestas esperadas: Devuelve 201 Created con la visita registrada, 400 ProblemDetails si cost es negativo o datos inválidos, o 404 ProblemDetails si la solicitud o el técnico no existen.
+
+&#x20;  - PATCH /api/maintenance-requests/{id}/status: Envía una petición a http://localhost:5257/api/maintenance-requests/{id}/status con body JSON (status, technicianId).
+
+&#x20;  - Respuestas esperadas: Devuelve 200 OK con la solicitud actualizada (y closedAt asignado al cerrar), 400 si el id o status es inválido o falta technicianId al asignar, 404 si no existe la solicitud o el técnico, o 409 en ProblemDetails por transición inválida, técnico inactivo o cierre sin visitas.
 
 
 
@@ -41,6 +45,8 @@ API REST desarrollada en C# y .NET 10 para la gestión de propiedades, unidades,
 &#x20;  - Vigencia de contrato: Un contrato (Lease) se considera vigente cuando la fecha actual está dentro de su periodo activo (o sin fecha de fin) y corresponde a la unidad e inquilino indicados.
 
 &#x20;  - Categorías de solicitudes: El campo Category admite texto al crear para no bloquear reportes, y los registros existentes se normalizaron a Plomería, Electricidad y General.
+
+&#x20;  - Transiciones y cierre de solicitudes: Solo se permiten las transiciones definidas en el flujo de estados; asignar requiere un técnico activo (IsActive = true) y cerrar requiere al menos una visita previa registrando la fecha de cierre en UTC (ClosedAt).
 
 &#x20;  - Manejo de errores: Los errores controlados responden en formato ProblemDetails en español con su código HTTP correspondiente.
 
