@@ -101,3 +101,40 @@ public record PagedResultDto<T>(
     int TotalPages
 );
 
+public record TenantHistoryResponseDto(
+    int TenantId,
+    string FullName,
+    string Email,
+    string Phone,
+    IReadOnlyList<TenantLeaseHistoryDto> Leases,
+    IReadOnlyList<TenantMaintenanceRequestHistoryDto> MaintenanceRequests
+);
+
+public record TenantLeaseHistoryDto(
+    int LeaseId,
+    int PropertyId,
+    string PropertyName,
+    int UnitId,
+    string UnitNumber,
+    DateOnly StartDate,
+    DateOnly? EndDate,
+    decimal MonthlyRent,
+    bool IsActive
+);
+
+public record TenantMaintenanceRequestHistoryDto(
+    int Id,
+    int PropertyId,
+    string PropertyName,
+    int UnitId,
+    string UnitNumber,
+    string Category,
+    RequestPriority Priority,
+    RequestStatus Status,
+    string Description,
+    DateTime CreatedAt,
+    DateTime? ClosedAt,
+    int VisitsCount,
+    decimal TotalVisitsCost
+);
+

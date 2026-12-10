@@ -46,6 +46,10 @@ API REST desarrollada en C# y .NET 10 para la gestión de propiedades, unidades,
 
 &#x20; - Respuestas esperadas: Devuelve 200 OK con el listado paginado (items, page, pageSize, totalCount, totalPages) incluyendo edificio, número de unidad, inquilino y técnico asignado (o null si aún no tiene técnico), o 400 ProblemDetails si algún parámetro o rango es inválido.
 
+\- GET /api/tenants/{id}/history: Envía una petición GET a http://localhost:5257/api/tenants/{id}/history usando el Id del inquilino en la ruta.
+
+&#x20; - Respuestas esperadas: Devuelve 200 OK con los datos del inquilino, sus contratos (incluyendo edificio, unidad y vigencia isActive) y sus solicitudes de mantenimiento con visitsCount y totalVisitsCost, o 400 / 404 en ProblemDetails si el id es inválido o el inquilino no existe.
+
 
 
 4\. Supuestos realizados
@@ -61,4 +65,6 @@ API REST desarrollada en C# y .NET 10 para la gestión de propiedades, unidades,
 &#x20; - Filtros y paginación de solicitudes: Los filtros status, priority, propertyId y el rango de fechas (from / to sobre CreatedAt) son opcionales; pageSize se limita al rango de 1 a 100 y los resultados se ordenan por fecha de creación e id descendentes.
 
 &#x20; - Manejo de errores: Los errores controlados responden en formato ProblemDetails en español con su código HTTP correspondiente.
+
+\- Historial de inquilino y costos de visitas: El costo total de visitas por solicitud (totalVisitsCost) suma Visit.Cost de las visitas asociadas (0 cuando no existen visitas) y la vigencia del contrato (isActive) se evalúa respecto a la fecha actual.
 
