@@ -52,3 +52,8 @@ Decisiones Técnicas
 - Se agregaron TenantHistoryResponseDto, TenantLeaseHistoryDto y TenantMaintenanceRequestHistoryDto en DTOs.cs, se implementó TenantService con GetHistoryAsync, se registró en Program.cs y se expuso GET /api/tenants/{id}/history en TenantsController.
 - Se valida que id sea mayor que cero (400 Bad Request en ProblemDetails si no lo es) y que el inquilino exista (404 Not Found en ProblemDetails si no existe).
 - Se consultan con AsNoTracking() los contratos del inquilino proyectando edificio (PropertyId y PropertyName), unidad (UnitId y UnitNumber), vigencia calculada (isActive) y renta mensual, junto con sus solicitudes de mantenimiento proyectando edificio, unidad, cantidad de visitas (visitsCount) y costo total acumulado de visitas (totalVisitsCost, con 0 si no tiene visitas), respondiendo 200 OK.
+
+12. Séptimo endpoint de reporte (GET /api/reports/properties-summary) con resumen por edificio
+- Se agregaron PropertySummaryFilterDto y PropertySummaryItemDto en DTOs.cs, se implementó ReportService con GetPropertiesSummaryAsync, se registró en Program.cs y se expuso GET /api/reports/properties-summary en ReportsController.
+- Se valida que si se envían 'from' y 'to', 'from' no sea mayor que 'to' (400 Bad Request en ProblemDetails si no cumple).
+- Se consultan con AsNoTracking() las propiedades, solicitudes y visitas aplicando filtros opcionales de rango de fechas, devolviendo por edificio las solicitudes abiertas (openRequestsCount), cerradas (closedRequestsCount), promedio de horas de resolución de solicitudes cerradas (avgResolutionHours, o null si no hay cerradas) y costo total de visitas (totalVisitsCost) con respuesta 200 OK.

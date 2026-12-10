@@ -138,3 +138,17 @@ public record TenantMaintenanceRequestHistoryDto(
     decimal TotalVisitsCost
 );
 
+public record PropertySummaryFilterDto(
+    DateTime? From = null,
+    DateTime? To = null
+);
+
+public record PropertySummaryItemDto(
+    int PropertyId,
+    string PropertyName,
+    int OpenRequestsCount,
+    int ClosedRequestsCount,
+    double? AvgResolutionHours,
+    decimal TotalVisitsCost
+);
+

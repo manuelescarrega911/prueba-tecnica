@@ -17,6 +17,7 @@ builder.Services.AddScoped<MaintenanceRequestService>();
 builder.Services.AddScoped<VisitService>();
 builder.Services.AddScoped<PropertyService>();
 builder.Services.AddScoped<TenantService>();
+builder.Services.AddScoped<ReportService>();
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 

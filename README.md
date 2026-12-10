@@ -50,6 +50,10 @@ API REST desarrollada en C# y .NET 10 para la gestión de propiedades, unidades,
 
 &#x20; - Respuestas esperadas: Devuelve 200 OK con los datos del inquilino, sus contratos (incluyendo edificio, unidad y vigencia isActive) y sus solicitudes de mantenimiento con visitsCount y totalVisitsCost, o 400 / 404 en ProblemDetails si el id es inválido o el inquilino no existe.
 
+\- GET /api/reports/properties-summary: Envía una petición GET a http://localhost:5257/api/reports/properties-summary (opcionalmente con query params from y to en formato ISO 8601).
+
+&#x20; - Respuestas esperadas: Devuelve 200 OK con el resumen por edificio (openRequestsCount, closedRequestsCount, avgResolutionHours y totalVisitsCost), o 400 ProblemDetails si from es mayor que to.
+
 
 
 4\. Supuestos realizados
@@ -67,4 +71,6 @@ API REST desarrollada en C# y .NET 10 para la gestión de propiedades, unidades,
 &#x20; - Manejo de errores: Los errores controlados responden en formato ProblemDetails en español con su código HTTP correspondiente.
 
 \- Historial de inquilino y costos de visitas: El costo total de visitas por solicitud (totalVisitsCost) suma Visit.Cost de las visitas asociadas (0 cuando no existen visitas) y la vigencia del contrato (isActive) se evalúa respecto a la fecha actual.
+
+\- Resumen por edificio y tiempo de resolución: El rango de fechas (from / to) es opcional; el tiempo promedio de resolución (avgResolutionHours) se calcula en horas entre CreatedAt y ClosedAt para solicitudes cerradas (null si no existen cerradas), y totalVisitsCost suma Visit.Cost en el rango indicado.
 
