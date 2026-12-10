@@ -93,6 +93,90 @@ public class MaintenanceRequestService(
             entity.ClosedAt);
     }
 
+    public async Task<PagedResultDto<MaintenanceRequestListItemDto>> GetPagedAsync(
+        MaintenanceRequestFilterDto filter,
+        CancellationToken cancellationToken = default)
+    {
+        if (filter.Page <= 0)
+            throw new BadRequestException("El número de página (page) debe ser mayor que cero.");
+
+        if (filter.PageSize <= 0 || filter.PageSize > 100)
+            throw new BadRequestException("El tamaño de página (pageSize) debe estar entre 1 y 100.");
+
+        if (filter.PropertyId.HasValue && filter.PropertyId.Value <= 0)
+            throw new BadRequestException("El propertyId debe ser mayor que cero.");
+
+        if (filter.Status.HasValue && !Enum.IsDefined(filter.Status.Value))
+            throw new BadRequestException("El valor de estado (status) no es válido.");
+
+        if (filter.Priority.HasValue && !Enum.IsDefined(filter.Priority.Value))
+            throw new BadRequestException("El valor de prioridad (priority) no es válido.");
+
+        if (filter.From.HasValue && filter.To.HasValue && filter.From.Value > filter.To.Value)
+            throw new BadRequestException("La fecha 'from' no puede ser mayor que 'to'.");
+
+        var query = dbContext.MaintenanceRequests
+            .AsNoTracking()
+            .AsQueryable();
+
+        if (filter.Status.HasValue)
+            query = query.Where(r => r.Status == filter.Status.Value);
+
+        if (filter.Priority.HasValue)
+            query = query.Where(r => r.Priority == filter.Priority.Value);
+
+        if (filter.PropertyId.HasValue)
+            query = query.Where(r => r.Unit.PropertyId == filter.PropertyId.Value);
+
+        if (filter.From.HasValue)
+            query = query.Where(r => r.CreatedAt >= filter.From.Value);
+
+        if (filter.To.HasValue)
+            query = query.Where(r => r.CreatedAt <= filter.To.Value);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+        var totalPages = totalCount == 0
+            ? 0
+            : (int)Math.Ceiling(totalCount / (double)filter.PageSize);
+
+        var items = await query
+            .OrderByDescending(r => r.CreatedAt)
+            .ThenByDescending(r => r.Id)
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .Select(r => new MaintenanceRequestListItemDto(
+                r.Id,
+                r.Unit.PropertyId,
+                r.Unit.Property.Name,
+                r.UnitId,
+                r.Unit.Number,
+                r.TenantId,
+                r.Tenant.FullName,
+                r.TechnicianId,
+                r.Technician != null ? r.Technician.Name : null,
+                r.Category,
+                r.Priority,
+                r.Status,
+                r.Description,
+                r.CreatedAt,
+                r.ClosedAt))
+            .ToListAsync(cancellationToken);
+
+        logger.LogInformation(
+            "Se consultaron {Count} solicitudes (página {Page}/{TotalPages}, total {TotalCount})",
+            items.Count,
+            filter.Page,
+            totalPages,
+            totalCount);
+
+        return new PagedResultDto<MaintenanceRequestListItemDto>(
+            items,
+            filter.Page,
+            filter.PageSize,
+            totalCount,
+            totalPages);
+    }
+
     public async Task<MaintenanceRequestResponseDto> UpdateStatusAsync(
         int id,
         UpdateMaintenanceRequestStatusDto request,

@@ -51,5 +51,14 @@ public class MaintenanceRequestsController(
         return Ok(updated);
     }
 
-
+    [HttpGet]
+    [ProducesResponseType(typeof(PagedResultDto<MaintenanceRequestListItemDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PagedResultDto<MaintenanceRequestListItemDto>>> GetAll(
+        [FromQuery] MaintenanceRequestFilterDto filter,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await service.GetPagedAsync(filter, cancellationToken);
+        return Ok(result);
+    }
 }

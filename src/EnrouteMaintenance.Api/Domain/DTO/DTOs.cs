@@ -65,5 +65,39 @@ public record PropertyUnitDto(
     CurrentTenantDto? CurrentTenant
 );
 
+public record MaintenanceRequestFilterDto(
+    RequestStatus? Status,
+    RequestPriority? Priority,
+    int? PropertyId,
+    DateTime? From,
+    DateTime? To,
+    int Page = 1,
+    int PageSize = 10
+);
 
+public record MaintenanceRequestListItemDto(
+    int Id,
+    int PropertyId,
+    string PropertyName,
+    int UnitId,
+    string UnitNumber,
+    int TenantId,
+    string TenantName,
+    int? TechnicianId,
+    string? TechnicianName,
+    string Category,
+    RequestPriority Priority,
+    RequestStatus Status,
+    string Description,
+    DateTime CreatedAt,
+    DateTime? ClosedAt
+);
+
+public record PagedResultDto<T>(
+    IReadOnlyList<T> Items,
+    int Page,
+    int PageSize,
+    int TotalCount,
+    int TotalPages
+);
 
