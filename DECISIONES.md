@@ -57,3 +57,23 @@ Decisiones Técnicas
 - Se agregaron PropertySummaryFilterDto y PropertySummaryItemDto en DTOs.cs, se implementó ReportService con GetPropertiesSummaryAsync, se registró en Program.cs y se expuso GET /api/reports/properties-summary en ReportsController.
 - Se valida que si se envían 'from' y 'to', 'from' no sea mayor que 'to' (400 Bad Request en ProblemDetails si no cumple).
 - Se consultan con AsNoTracking() las propiedades, solicitudes y visitas aplicando filtros opcionales de rango de fechas, devolviendo por edificio las solicitudes abiertas (openRequestsCount), cerradas (closedRequestsCount), promedio de horas de resolución de solicitudes cerradas (avgResolutionHours, o null si no hay cerradas) y costo total de visitas (totalVisitsCost) con respuesta 200 OK.
+
+13. Octavo endpoint de reporte (GET /api/reports/technicians-workload) con T-SQL parametrizado
+- Se agregó TechnicianWorkloadItemDto en DTOs.cs, se extendió ReportService con GetTechniciansWorkloadAsync usando consulta T-SQL parametrizada (SqlQueryRaw y SqlParameter) sobre Technicians, MaintenanceRequests y Visits, y se expuso GET /api/reports/technicians-workload en ReportsController.
+- Se filtran únicamente técnicos activos (IsActive = 1), calculando solicitudes activas en estado Asignada o EnProgreso, visitas de los últimos 30 días y costo acumulado, ordenados por carga (solicitudes activas, visitas del último mes y costo acumulado descendentes).
+
+14. Decisiones técnicas importantes
+-EF Core en .NET 10 + T-SQL parametrizado para reportes: Se eligió Entity Framework Core por la rapidez y claridad del modelo relacional, migraciones y reglas de negocio, y se combinó con T-SQL parametrizado (SqlQueryRaw y SqlParameter) en GET /api/reports/technicians-workload para resolver agregaciones y ordenamiento por carga con control directo sobre la consulta SQL.
+-Estructura por capas en la API: Separación en controladores (Controllers), servicios de aplicación (Application/Services), acceso a datos, DTOs y manejo centralizado de errores, manteniendo las reglas de negocio aisladas de la capa HTTP.
+-Inicialización resiliente y seed idempotente: En Program.cs se aplican migraciones y se ejecuta el seed idempotente con reintentos para tolerar el arranque de SQL Server en Docker sin duplicar datos.
+-Puerto HTTP en 8080 y base de datos en 1433: Se unificó el puerto HTTP de la API en 8080 en sintonía con el entorno Docker, separándolo del puerto 1433 de SQL Server.
+
+
+15. Qué harías distinto con más tiempo
+-Pruebas automatizadas: Agregar pruebas unitarias para las reglas de negocio y pruebas de integración sobre los endpoints principales.
+-Pipeline CI: Llevarlo al CI para tener un ambiente nube y no local.
+-Stored procedures: Tenerlo todo en procedimientos almacenados.
+
+16. Uso de herramientas de IA
+-Para qué se usó: Apoyo en diseño de estructura, redacción de consultas e implementacion de los datos a las tablas requeridas.
+-Qué se validó: Se revisó y probó cada endpoint en Postman (casos válidos 200 y errores 400/404/409).

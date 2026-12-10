@@ -2,6 +2,7 @@ using EnrouteMaintenance.Api.Application.DTOs;
 using EnrouteMaintenance.Api.Data;
 using EnrouteMaintenance.Api.Domain.Enums;
 using EnrouteMaintenance.Api.Domain.Exceptions;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace EnrouteMaintenance.Api.Application.Services;
@@ -107,5 +108,65 @@ public class ReportService(
             to);
 
         return result;
+    }
+
+    public async Task<IReadOnlyList<TechnicianWorkloadItemDto>> GetTechniciansWorkloadAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var sinceDate = DateTime.UtcNow.AddDays(-30);
+
+        const string sql = """
+            SELECT
+                t.[Id] AS [TechnicianId],
+                t.[Name] AS [TechnicianName],
+                t.[Specialty] AS [Specialty],
+                COALESCE(req.[ActiveRequestsCount], 0) AS [ActiveRequestsCount],
+                COALESCE(vis.[LastMonthVisitsCount], 0) AS [LastMonthVisitsCount],
+                COALESCE(vis.[TotalVisitsCost], CAST(0 AS decimal(18, 2))) AS [TotalVisitsCost]
+            FROM [Technicians] AS t
+            LEFT JOIN (
+                SELECT
+                    mr.[TechnicianId],
+                    COUNT(*) AS [ActiveRequestsCount]
+                FROM [MaintenanceRequests] AS mr
+                WHERE mr.[TechnicianId] IS NOT NULL
+                  AND mr.[Status] IN (@AssignedStatus, @InProgressStatus)
+                GROUP BY mr.[TechnicianId]
+            ) AS req ON req.[TechnicianId] = t.[Id]
+            LEFT JOIN (
+                SELECT
+                    v.[TechnicianId],
+                    COUNT(*) AS [LastMonthVisitsCount],
+                    SUM(v.[Cost]) AS [TotalVisitsCost]
+                FROM [Visits] AS v
+                WHERE v.[VisitDate] >= @SinceDate
+                GROUP BY v.[TechnicianId]
+            ) AS vis ON vis.[TechnicianId] = t.[Id]
+            WHERE t.[IsActive] = @IsActive
+            ORDER BY
+                [ActiveRequestsCount] DESC,
+                [LastMonthVisitsCount] DESC,
+                [TotalVisitsCost] DESC,
+                t.[Id] ASC;
+            """;
+
+        var parameters = new[]
+        {
+            new SqlParameter("@AssignedStatus", (int)RequestStatus.Asignada),
+            new SqlParameter("@InProgressStatus", (int)RequestStatus.EnProgreso),
+            new SqlParameter("@SinceDate", sinceDate),
+            new SqlParameter("@IsActive", true)
+        };
+
+        var items = await dbContext.Database
+            .SqlQueryRaw<TechnicianWorkloadItemDto>(sql, parameters)
+            .ToListAsync(cancellationToken);
+
+        logger.LogInformation(
+            "Se genero el reporte technicians-workload via T-SQL para {TechniciansCount} tecnicos activos desde {SinceDate}",
+            items.Count,
+            sinceDate);
+
+        return items;
     }
 }

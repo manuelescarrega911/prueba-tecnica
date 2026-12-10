@@ -152,3 +152,11 @@ public record PropertySummaryItemDto(
     decimal TotalVisitsCost
 );
 
+public record TechnicianWorkloadItemDto(
+    int TechnicianId,
+    string TechnicianName,
+    TechnicianSpecialty Specialty,
+    int ActiveRequestsCount,
+    int LastMonthVisitsCount,
+    decimal TotalVisitsCost
+);

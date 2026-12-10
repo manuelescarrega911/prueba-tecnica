@@ -18,4 +18,13 @@ public class ReportsController(ReportService reportService) : ControllerBase
         var summary = await reportService.GetPropertiesSummaryAsync(filter, cancellationToken);
         return Ok(summary);
     }
+
+    [HttpGet("technicians-workload")]
+    [ProducesResponseType(typeof(IReadOnlyList<TechnicianWorkloadItemDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<TechnicianWorkloadItemDto>>> GetTechniciansWorkload(
+        CancellationToken cancellationToken)
+    {
+        var workload = await reportService.GetTechniciansWorkloadAsync(cancellationToken);
+        return Ok(workload);
+    }
 }

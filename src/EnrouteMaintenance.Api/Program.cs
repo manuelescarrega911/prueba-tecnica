@@ -26,7 +26,27 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await DbSeeder.SeedAsync(dbContext);
+    var startupLogger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+
+    const int maxRetries = 10;
+    for (var attempt = 1; attempt <= maxRetries; attempt++)
+    {
+        try
+        {
+            await dbContext.Database.MigrateAsync();
+            await DbSeeder.SeedAsync(dbContext);
+            break;
+        }
+        catch (Exception ex) when (attempt < maxRetries)
+        {
+            startupLogger.LogWarning(
+                ex,
+                "Intento {Attempt}/{MaxRetries} de aplicar migraciones y seed fallido. Reintentando en 3 segundos...",
+                attempt,
+                maxRetries);
+            await Task.Delay(TimeSpan.FromSeconds(3));
+        }
+    }
 }
 
 app.UseExceptionHandler();
